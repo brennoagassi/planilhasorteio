@@ -1,0 +1,51 @@
+function sortear() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("SORTEIO");
+  var intervalo = sheet.getRange("B2:B10");
+  
+  for (var i = 1; i <= 9; i++) {
+    intervalo.getCell(i, 1).setValue(Math.random());
+  }
+}
+
+function sortearCA() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Página1");
+  
+  var baterias = sheet.getRange("C3:C11").getValues().flat();
+  
+  var ca;
+  var tentativas = 0;
+  
+  do {
+    ca = baterias.slice().sort(() => Math.random() - 0.5);
+    tentativas++;
+    
+    var valido = true;
+    for (var i = 0; i < baterias.length; i++) {
+      // Não pode fiscalizar a si mesma
+      if (ca[i] === baterias[i]) { valido = false; break; }
+      
+      // O CA da posição i não pode ser a bateria que se apresenta na posição i+1
+      var posicaoCA = baterias.indexOf(ca[i]);
+      if (posicaoCA === i + 1) { valido = false; break; }
+    }
+    
+  } while (!valido && tentativas < 10000);
+  
+  if (!valido) {
+    SpreadsheetApp.getUi().alert("Não foi possível gerar um sorteio válido. Tente novamente.");
+    return;
+  }
+  
+  sheet.getRange("D3:D11").setValues(ca.map(b => [b]));
+}
+
+function zerar() {
+  var pagina1 = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Página1");
+  var sorteio = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("SORTEIO");
+  
+  // Apaga o C'a do Credenciamento
+  pagina1.getRange("D3:D11").clearContent();
+  
+  // Apaga os números aleatórios da aba SORTEIO
+  sorteio.getRange("B2:B10").clearContent();
+}
